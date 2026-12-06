@@ -27,4 +27,4 @@ let text=data.output?.flatMap(x=>x.content||[]).find(x=>x.type==='output_text')?
 if(pathname.startsWith('/api/'))return send(res,404,{error:'Rota não encontrada.'});if(!['GET','HEAD'].includes(req.method))return send(res,405,{error:'Método não permitido.'});
 let file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+path.sep))return send(res,403,{error:'Acesso negado.'});let info=await stat(file).catch(()=>null);if(!info?.isFile())return send(res,404,{error:'Arquivo não encontrado.'});let content=await readFile(file);res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(req.method==='HEAD'?undefined:content);
 }catch(e){console.error('Erro de servidor:',e.name);if(!res.headersSent)send(res,500,{error:'Erro interno.'});else res.end();}});
-server.listen(PORT,HOST,()=>console.log(`AS Serralheria disponível em http://${HOST}:${PORT} | IA ${KEY?'configurada':'opcional, desativada'}`));
+server.listen(PORT,HOST,()=>console.log(`MHK Serralheria disponível em http://${HOST}:${PORT} | IA ${KEY?'configurada':'opcional, desativada'}`));
