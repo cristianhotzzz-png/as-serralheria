@@ -2,20 +2,15 @@ import http from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {timingSafeEqual} from 'node:crypto';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
-const HOST=process.env.HOST||'127.0.0.1',PORT=Number(process.env.PORT||3000),KEY=process.env.OPENAI_API_KEY||'',MODEL=process.env.OPENAI_MODEL||'gpt-4.1-mini',PASSWORD=process.env.ADMIN_PASSWORD||'',USER=process.env.ADMIN_USER||'agnaldo';
-if(!['127.0.0.1','localhost','::1'].includes(HOST)&&PASSWORD.length<12){console.error('Para acesso externo, defina ADMIN_PASSWORD com pelo menos 12 caracteres. Use HTTPS no proxy de hospedagem.');process.exit(1);}
+const HOST=process.env.HOST||'127.0.0.1',PORT=Number(process.env.PORT||3000),KEY=process.env.OPENAI_API_KEY||'',MODEL=process.env.OPENAI_MODEL||'gpt-4.1-mini';
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.png':'image/png'};
 function send(res,status,obj){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(obj));}
-function eq(a,b){let x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);}
-function authorized(req){return !PASSWORD||eq(req.headers.authorization||'','Basic '+Buffer.from(`${USER}:${PASSWORD}`).toString('base64'));}
 async function readJSON(req){let chunks=[],size=0;for await(const chunk of req){size+=chunk.length;if(size>15*1024*1024)throw Error('Imagens excedem o limite de 15 MB.');chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
 const schema={type:'object',additionalProperties:false,required:['text','items'],properties:{text:{type:'string'},items:{type:'array',items:{type:'object',additionalProperties:false,required:['label','length','width','quantity','notes'],properties:{label:{type:'string'},length:{type:'number'},width:{type:'number'},quantity:{type:'number'},notes:{type:'string'}}}}}};
 let active=false,lastRequest=0;
 const server=http.createServer(async(req,res)=>{try{
 res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
-if(!authorized(req)){res.setHeader('WWW-Authenticate','Basic realm="AS Serralheria"');return send(res,401,{error:'Acesso restrito.'});}
 let url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname);
 if(pathname==='/api/status'&&req.method==='GET')return send(res,200,{ai:!!KEY});
 if(pathname==='/api/analyze'&&req.method==='POST'){
