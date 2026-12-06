@@ -1,0 +1,8 @@
+Validação executada durante a preparação do pacote:
+- Testes automatizados do motor de cálculo: aprovados.
+- Sintaxe JavaScript do cliente, servidor e service worker: aprovada.
+- Servidor Node iniciado localmente; arquivos HTML, CSS, JS, SVG e manifesto responderam HTTP 200.
+- API de status respondeu corretamente; tentativa de leitura sem chave retornou HTTP 503 e mensagem de configuração.
+- SVGs validados como XML.
+- Teste de interface ponta a ponta não concluído: o Chromium do ambiente bloqueou o acesso a todos os endereços por política administrativa.
+- OCR por CDN e IA real não foram testados com conexão/chave externa. Confira com fotos de verdade antes de usar em produção.
