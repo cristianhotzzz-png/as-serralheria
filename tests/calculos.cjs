@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const context={module:{exports:{}},globalThis:{}};vm.runInNewContext(fs.readFileSync('public/calc.js','utf8'),context);const C=context.module.exports;
+assert.equal(C.measure({unit:'m',qty:4,length:2.5,waste:10}),11);
+assert.equal(C.measure({unit:'m2',qty:2,length:2.5,width:1.8}),9);
+assert.equal(C.measure({unit:'perimetro',qty:1,length:2.5,width:1.8}),8.6);
+assert.equal(C.measure({unit:'barra',qty:4,length:2.5,bar:6}),2);
+assert.equal(C.measure({unit:'barra',qty:4,length:2.5,bar:0}),0);
+assert.equal(C.itemTotal({unit:'kg',qty:3.5,price:10}),35);
+assert.equal(C.totals({items:[{unit:'m',qty:4,length:2.5,price:30}],labor:200,other:50,markup:20,discount:10}).total,650);
+assert.equal(C.totals({items:[],labor:10,discount:100}).total,0);
+const p=C.parseDimensions('Portão 250 cm x 1800 mm\nTubo 6 m\nSem medida 50');assert.equal(p.length,2);assert.equal(p[0].length,2.5);assert.equal(p[0].width,1.8);assert.equal(p[1].length,6);
+console.log('10+ verificações de cálculo e conversão aprovadas.');
